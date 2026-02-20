@@ -1,6 +1,6 @@
 Cloud Cost Knowledge Graph using Ontology & Neo4j
 
-s1. Objective
+1. Objective
 
 This project implements a Cloud Cost Knowledge Base using an ontology-driven approach and a Neo4j knowledge graph. The system models cloud billing data using structured concepts derived from FOCUS 1.0 specifications and enables analytical querying with semantic enrichment.
 
@@ -223,4 +223,5 @@ Full RAG pipeline with LLM integration
 REST API implementation using FastAPI
 
 Conclusion
+
 This project successfully models cloud billing data as a structured knowledge graph enriched with semantic embeddings. The system enables cost analysis through graph-based queries and provides an interactive Streamlit interface for user exploration. It demonstrates a practical ontology-driven approach to cloud cost intelligence using Neo4j.
