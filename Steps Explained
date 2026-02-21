@@ -1,0 +1,119 @@
+How to Run the Project (Step-by-Step)
+
+1. Prerequisites
+Make sure the following are installed on your system:
+Python 3.11
+Neo4j Desktop (latest version)
+pip (Python package manager)
+
+
+2. Install Required Python Packages
+Open a terminal inside the project folder and run:
+pip install neo4j streamlit sentence-transformers pandas
+
+3. Start Neo4j Database
+1. Open Neo4j Desktop
+2. Create a new local DBMS (if not already created)
+3. Set a password (example used in this project: neo4j123)
+4. Start the database
+5. Open Neo4j Browser
+
+
+
+Ensure the connection URI is:
+
+bolt://127.0.0.1:7687
+
+4. Create Constraints (Run Once in Neo4j Browser)
+Run the following queries:
+
+CREATE CONSTRAINT billing_unique IF NOT EXISTS
+FOR (b:BillingAccount)
+REQUIRE b.billingAccountId IS UNIQUE;
+
+CREATE CONSTRAINT resource_unique IF NOT EXISTS
+FOR (r:Resource)
+REQUIRE r.resourceId IS UNIQUE;
+
+CREATE CONSTRAINT service_unique IF NOT EXISTS
+FOR (s:Service)
+REQUIRE s.serviceName IS UNIQUE;
+
+CREATE CONSTRAINT location_unique IF NOT EXISTS
+FOR (l:Location)
+REQUIRE l.regionName IS UNIQUE;
+
+5. Ingest Data into Neo4j
+
+From the project folder, run:
+python ingest_aws.py
+
+This script creates:
+
+CostRecord nodes
+Resource nodes
+Service nodes
+BillingAccount nodes
+Location nodes
+Charge nodes
+Relationships between them
+
+
+6. Generate Embeddings for Service Nodes
+
+Run:
+
+python embed_services.py
+
+This generates 384-dimensional embeddings using all-MiniLM-L6-v2 and stores them on each Service node.
+
+7. Create Vector Index (Run in Neo4j Browser)
+
+CREATE VECTOR INDEX service_embedding_index IF NOT EXISTS
+FOR (s:Service)
+ON s.embedding
+OPTIONS {
+  indexConfig: {
+    `vector.dimensions`: 384,
+    `vector.similarity_function`: 'cosine'
+  }
+};
+
+8. Run the Streamlit Application
+
+From the project folder, run:
+python -m streamlit run app.py
+
+Then open the browser at:
+
+http://localhost:8501
+
+You will see the Cloud Cost Knowledge Graph interface.
+
+9. Example Usage
+
+In the Streamlit input box, type for example:
+Show top services
+Which service costs the most?
+The app will retrieve aggregated cost results from Neo4j and display them.
+
+10. Verify Embeddings in Neo4j
+
+To confirm embeddings were stored correctly, run:
+
+MATCH (s:Service)
+RETURN s.serviceName, size(s.embedding)
+LIMIT 5;
+
+Each returned row should show an embedding size of 384.
+
+Execution Order Summary
+
+1. Start Neo4j
+2. Run constraint queries
+3. Run python ingest_aws.py
+4. Run python embed_services.py
+5. Create vector index
+6. Run python -m streamlit run app.py
+
+
